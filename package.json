@@ -1,0 +1,79 @@
+{
+  "name": "arc-agent-rail",
+  "version": "0.1.0",
+  "description": "TypeScript SDK, MCP server, CLI, and Solidity policy guard for autonomous AI agents settling USDC across Circle Arc, CCTP v2, Circle Gateway x402 nanopayments, and Programmable Wallets.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "arc-agent-rail": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./arc": {
+      "types": "./dist/arc/index.d.ts",
+      "import": "./dist/arc/index.js"
+    },
+    "./cctp": {
+      "types": "./dist/cctp/index.d.ts",
+      "import": "./dist/cctp/index.js"
+    },
+    "./gateway": {
+      "types": "./dist/gateway/index.d.ts",
+      "import": "./dist/gateway/index.js"
+    },
+    "./wallets": {
+      "types": "./dist/wallets/index.d.ts",
+      "import": "./dist/wallets/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "contracts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev:mcp": "tsx src/mcp/server.ts",
+    "dev:cli": "tsx src/cli/index.ts",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\""
+  },
+  "keywords": [
+    "circle",
+    "arc",
+    "usdc",
+    "cctp",
+    "cctp-v2",
+    "circle-gateway",
+    "x402",
+    "eip-3009",
+    "nanopayments",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "programmable-wallets"
+  ],
+  "author": "MeshFrontLab",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "viem": "^2.29.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}
