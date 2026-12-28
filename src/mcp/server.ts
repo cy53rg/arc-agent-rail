@@ -169,9 +169,14 @@ export function createArcAgentMcpServer(): McpServer {
         resource,
         chainKey,
       });
-      const payment = decodePaymentHeader<SignedX402PaymentPayload>(
-        paymentSignatureHeader,
-      );
+      let payment: SignedX402PaymentPayload;
+      try {
+        payment = decodePaymentHeader<SignedX402PaymentPayload>(
+          paymentSignatureHeader,
+        );
+      } catch {
+        return jsonText({ valid: false, reason: "MALFORMED_PAYMENT_HEADER" });
+      }
       const verdict = await verifyEip3009Authorization(challenge, payment, {
         replayStore: sharedReplay,
       });
@@ -190,6 +195,7 @@ export function createArcAgentMcpServer(): McpServer {
       spentTodayUsdc: z.string().default("0"),
       allowedDomains: z.array(z.number().int().min(0).max(31)),
       allowedRecipients: z.array(z.string()).optional(),
+      expiresAtUnix: z.number().int().nonnegative().optional(),
       amountUsdc: z.string(),
       destinationDomain: z.number().int().min(0).max(31),
       recipient: z.string(),
@@ -207,6 +213,7 @@ export function createArcAgentMcpServer(): McpServer {
           spentTodayUsdc: args.spentTodayUsdc,
           allowedDomains: args.allowedDomains,
           allowedRecipients: args.allowedRecipients,
+          expiresAtUnix: args.expiresAtUnix,
         },
         {
           amountUsdc: args.amountUsdc,

@@ -111,6 +111,7 @@ export const CIRCLE_CHAINS: Record<string, CircleChainConfig> = {
     nativeGasIsUsdc: false,
     tokenMessengerV2: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA",
     messageTransmitterV2: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275",
+    gatewayWallet: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9",
   },
   "op-sepolia": {
     key: "op-sepolia",
@@ -128,6 +129,7 @@ export const CIRCLE_CHAINS: Record<string, CircleChainConfig> = {
     nativeGasIsUsdc: false,
     tokenMessengerV2: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA",
     messageTransmitterV2: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275",
+    gatewayWallet: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9",
   },
   "ethereum-sepolia": {
     key: "ethereum-sepolia",

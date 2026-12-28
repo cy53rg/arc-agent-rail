@@ -221,32 +221,55 @@ export async function verifyEip3009Authorization(
   payment: SignedX402PaymentPayload,
   options?: { replayStore?: ReplayStore; nowSeconds?: number },
 ): Promise<VerifyEip3009Result> {
+  if (!payment || typeof payment !== "object" || !payment.authorization || typeof payment.authorization !== "object") {
+    return { valid: false, reason: "MALFORMED_PAYMENT_PAYLOAD" };
+  }
   if (payment.network !== challenge.network) {
     return { valid: false, reason: "NETWORK_MISMATCH" };
+  }
+  if (typeof payment.asset !== "string" || !isAddress(payment.asset, { strict: false })) {
+    return { valid: false, reason: "INVALID_ASSET_ADDRESS" };
   }
   if (getAddress(payment.asset) !== getAddress(challenge.asset)) {
     return { valid: false, reason: "ASSET_MISMATCH" };
   }
   const auth = payment.authorization;
-  if (!isAddress(auth.from, { strict: false }) || !isAddress(auth.to, { strict: false })) {
+  if (
+    typeof auth.from !== "string" ||
+    typeof auth.to !== "string" ||
+    !isAddress(auth.from, { strict: false }) ||
+    !isAddress(auth.to, { strict: false })
+  ) {
     return { valid: false, reason: "INVALID_ADDRESS" };
   }
   if (getAddress(auth.to) !== getAddress(challenge.payTo)) {
     return { valid: false, reason: "RECIPIENT_MISMATCH" };
   }
-  if (!/^0x[0-9a-fA-F]{64}$/.test(auth.nonce)) {
+  if (typeof auth.nonce !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(auth.nonce)) {
     return { valid: false, reason: "INVALID_NONCE" };
   }
+  if (typeof payment.signature !== "string" || !/^0x[0-9a-fA-F]+$/.test(payment.signature)) {
+    return { valid: false, reason: "INVALID_SIGNATURE_FORMAT" };
+  }
 
-  const requiredUnits = BigInt(challenge.amount);
-  const offeredUnits = BigInt(auth.value);
+  let requiredUnits: bigint;
+  let offeredUnits: bigint;
+  let validAfter: bigint;
+  let validBefore: bigint;
+  try {
+    requiredUnits = BigInt(challenge.amount);
+    offeredUnits = BigInt(auth.value);
+    validAfter = BigInt(auth.validAfter);
+    validBefore = BigInt(auth.validBefore);
+  } catch {
+    return { valid: false, reason: "INVALID_NUMERIC_FIELD" };
+  }
+
   if (offeredUnits < requiredUnits) {
     return { valid: false, reason: "INSUFFICIENT_PAYMENT_AMOUNT" };
   }
 
   const now = BigInt(options?.nowSeconds ?? Math.floor(Date.now() / 1000));
-  const validAfter = BigInt(auth.validAfter);
-  const validBefore = BigInt(auth.validBefore);
   if (now < validAfter) {
     return { valid: false, reason: "AUTHORIZATION_NOT_YET_VALID" };
   }

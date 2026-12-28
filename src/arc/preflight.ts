@@ -1,5 +1,6 @@
 import {
   createPublicClient,
+  fallback,
   formatUnits,
   getAddress,
   http,
@@ -69,9 +70,17 @@ const ERC20_ABI = parseAbi([
 ]);
 
 function createClient(cfg: CircleChainConfig, rpcOverride?: string): PublicClient {
-  return createPublicClient({
-    transport: http(rpcOverride ?? cfg.rpcUrl, { timeout: 15_000 }),
-  });
+  if (rpcOverride) {
+    return createPublicClient({
+      transport: http(rpcOverride, { timeout: 15_000 }),
+    });
+  }
+  const urls = [cfg.rpcUrl, ...cfg.fallbackRpcUrls];
+  const transport =
+    urls.length > 1
+      ? fallback(urls.map((u) => http(u, { timeout: 15_000 })))
+      : http(cfg.rpcUrl, { timeout: 15_000 });
+  return createPublicClient({ transport });
 }
 
 function summarizeVerdict(findings: PreflightFinding[]): PreflightVerdict {

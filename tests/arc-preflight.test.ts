@@ -5,6 +5,9 @@ import {
   ARC_TESTNET_CHAIN_ID,
   CIRCLE_CHAINS,
   EIP1967_IMPLEMENTATION_SLOT,
+  encodeRecordAuthorizedSpendCalldata,
+  encodeRevokePolicyCalldata,
+  encodeSetPolicyCalldata,
   preflightArcContract,
   preflightArcNetwork,
   preflightArcWallet,
@@ -92,5 +95,37 @@ describe("Circle Arc preflight verifier", () => {
     });
     expect(badContract.verdict).toBe("FAIL");
     expect(badWallet.verdict).toBe("FAIL");
+  });
+
+  it("encodes ArcAgentPolicyGuard calldata and blocks zero paymentRef", () => {
+    const setData = encodeSetPolicyCalldata({
+      agent: "0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5",
+      maxPerTxUsdc: "5.00",
+      dailyCapUsdc: "25.00",
+      allowedDomains: [26, 6, 1],
+    });
+    expect(setData.startsWith("0x")).toBe(true);
+
+    const recordData = encodeRecordAuthorizedSpendCalldata({
+      recipient: "0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5",
+      amountUsdc: "1.25",
+      destinationDomain: 26,
+      paymentRef: `0x${"ab".repeat(32)}` as `0x${string}`,
+    });
+    expect(recordData.startsWith("0x")).toBe(true);
+
+    expect(() =>
+      encodeRecordAuthorizedSpendCalldata({
+        recipient: "0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5",
+        amountUsdc: "1.25",
+        destinationDomain: 26,
+        paymentRef: `0x${"00".repeat(32)}` as `0x${string}`,
+      }),
+    ).toThrow();
+
+    const revokeData = encodeRevokePolicyCalldata(
+      "0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5",
+    );
+    expect(revokeData.startsWith("0x")).toBe(true);
   });
 });

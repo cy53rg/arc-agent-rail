@@ -112,6 +112,9 @@ export interface CircleW3sContractExecutionInput {
   walletId: string;
   contractAddress: string;
   callData: `0x${string}`;
+  entitySecretCiphertext?: string;
+  abiFunctionSignature?: string;
+  abiParameters?: unknown[];
   feeLevel?: "LOW" | "MEDIUM" | "HIGH";
   idempotencyKey: string;
   refId?: string;
@@ -127,10 +130,13 @@ export interface CircleW3sDryRunPlan {
   };
   body: {
     idempotencyKey: string;
+    entitySecretCiphertext: string;
     walletId: string;
     contractAddress: `0x${string}`;
     callData: `0x${string}`;
     feeLevel: "LOW" | "MEDIUM" | "HIGH";
+    abiFunctionSignature?: string;
+    abiParameters?: unknown[];
     refId?: string;
   };
 }
@@ -157,10 +163,16 @@ export function buildCircleW3sContractCall(
     },
     body: {
       idempotencyKey: input.idempotencyKey,
+      entitySecretCiphertext:
+        input.entitySecretCiphertext ?? "<RSA_OAEP_ENTITY_SECRET_CIPHERTEXT>",
       walletId: input.walletId,
       contractAddress: getAddress(input.contractAddress),
       callData: input.callData,
       feeLevel: input.feeLevel ?? "MEDIUM",
+      ...(input.abiFunctionSignature
+        ? { abiFunctionSignature: input.abiFunctionSignature }
+        : {}),
+      ...(input.abiParameters ? { abiParameters: input.abiParameters } : {}),
       ...(input.refId ? { refId: input.refId } : {}),
     },
   };

@@ -179,4 +179,39 @@ describe("Circle Gateway & x402 EIP-3009 nanopayments", () => {
     expect(info.status).toBe(200);
     expect(info.endpoint).toBe("https://gateway-api-testnet.circle.com/v1/info");
   });
+
+  it("rejects malformed untrusted payment headers with HTTP 402 instead of throwing", async () => {
+    const handler = withArcX402(
+      {
+        payTo: PAY_TO,
+        amountUsdc: "0.001",
+        chainKey: "arc-testnet",
+        resource: "/api/arc-insight",
+      },
+      async () => new Response("ok"),
+    );
+    const badHeader = encodePaymentHeader({
+      x402Version: 2,
+      scheme: "exact",
+      network: "eip155:5042002",
+      asset: "not-an-address",
+      authorization: {
+        from: PAY_TO,
+        to: PAY_TO,
+        value: "not-a-bigint",
+        validAfter: "0",
+        validBefore: "9999999999",
+        nonce: `0x${"33".repeat(32)}`,
+      },
+      signature: "0x1234",
+    });
+    const res = await handler(
+      new Request("https://example.org/api/arc-insight", {
+        headers: { "payment-signature": badHeader },
+      }),
+    );
+    expect(res.status).toBe(402);
+    const body = (await res.json()) as { reason: string };
+    expect(body.reason).toBe("INVALID_ASSET_ADDRESS");
+  });
 });

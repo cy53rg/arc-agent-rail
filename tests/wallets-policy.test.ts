@@ -95,6 +95,9 @@ describe("Circle Programmable Wallets (W3S) policy guard", () => {
       "https://api.circle.com/v1/w3s/developer/transactions/contractExecution",
     );
     expect(plan.body.walletId).toBe("wlt-arc-001");
+    expect(plan.body.entitySecretCiphertext).toBe(
+      "<RSA_OAEP_ENTITY_SECRET_CIPHERTEXT>",
+    );
   });
 
   it("calls Circle W3S developer wallets endpoint with bearer token", async () => {

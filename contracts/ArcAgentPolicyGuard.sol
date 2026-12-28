@@ -55,6 +55,7 @@ contract ArcAgentPolicyGuard {
     error DailyCapExceeded();
     error DomainNotAllowed();
     error DuplicatePaymentRef();
+    error InvalidPaymentRef();
 
     /// @notice Register or update a non-custodial USDC spend policy for an AI agent.
     function setPolicy(
@@ -124,6 +125,7 @@ contract ArcAgentPolicyGuard {
         bytes32 paymentRef
     ) external {
         if (recipient == address(0)) revert ZeroAddress();
+        if (paymentRef == bytes32(0)) revert InvalidPaymentRef();
         if (usedPaymentRefs[paymentRef]) revert DuplicatePaymentRef();
 
         AgentPolicy storage p = policies[msg.sender];
