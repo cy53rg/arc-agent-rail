@@ -113,29 +113,32 @@ Autonomous AI agents using MCP (Model Context Protocol) and x402 APIs are beginn
 
 ---
 
-## Code Screenshots Checklist (Questbook Custom Field 34)
+## Code Screenshots & Verbatim Transcript (Google Drive Links, View + Download Enabled)
 
-Take 1 screenshot of each file in VS Code / GitHub before uploading:
-1. **Arc Integration:** `src/arc/constants.ts` (Arc Testnet chainId `5042002`, USDC `0x3600...0000`, `TokenMessengerV2`, `GatewayWallet`) + `src/arc/preflight.ts`.
-2. **CCTP v2 + Iris v2 Integration:** `src/cctp/index.ts` (`planCctpTransfer` and `fetchIrisAttestation`).
-3. **Circle Gateway & x402 EIP-3009 Integration:** `src/gateway/index.ts` (`buildX402Challenge`, `verifyEip3009Authorization`, `withArcX402`).
-4. **Circle Programmable Wallets (W3S) Integration:** `src/wallets/index.ts` (`evaluateAgentPolicy`, `buildCircleW3sContractCall`, `listCircleDeveloperWallets`).
-5. **Solidity Policy Guard:** `contracts/ArcAgentPolicyGuard.sol`.
+- **Root Grant Assets Folder:** `https://drive.google.com/drive/folders/1Pqzq_-_iaGac3QnJ-FPhChG73r-_ScZP?usp=sharing`
+- **Code Screenshots (Google Drive Folder Link):** `https://drive.google.com/drive/folders/1WULenyQRil3g1fRJbODY3voTEHQPbpV3?usp=sharing`
+  1. `01-circle-arc-constants-and-preflight.png`: Circle Arc Testnet (`chainId 5042002`, USDC `0x3600...0000`, `TokenMessengerV2`, `GatewayWallet`, `preflightArcNetwork`, `preflightArcWallet`).
+  2. `02-circle-cctp-v2-and-iris-api.png`: Circle CCTP v2 + Iris API v2 (`planCctpTransfer`, `depositForBurn`, `fetchIrisAttestation`, `receiveMessage`).
+  3. `03-circle-gateway-x402-eip3009.png`: Circle Gateway & x402 EIP-3009 (`buildX402Challenge`, `verifyEip3009Authorization`, `FileReplayStore`, `withArcX402`, `fetchGatewayInfo`).
+  4. `04-circle-programmable-wallets-w3s.png`: Circle Programmable Wallets W3S (`evaluateAgentPolicy`, `buildCircleW3sContractCall`, `listCircleDeveloperWallets`).
+  5. `05-solidity-arc-agent-policy-guard.png`: Non-custodial Solidity 0.8.28 policy guard (`contracts/ArcAgentPolicyGuard.sol`).
+  6. `06-architecture-and-mcp-overview.png`: Full architecture diagram and 9-tool MCP matrix.
+- **Video Transcript (Google Drive Folder Link):** `https://drive.google.com/drive/folders/1qUk9CIJrC5Fn6oY1-W2lv8PQPAfEVxVL?usp=sharing`
 
 ---
 
 ## 90-Second Video Demo Script & Verbatim Transcript (Questbook Custom Field 33)
 
-> Record a 90-second screen capture showing the terminal running `npm test` + CLI commands and opening `https://cy53rg.github.io/arc-agent-rail/`, then paste this exact transcript into the Questbook transcript field:
+> Record a 90-second screen capture showing the terminal running `npm test` (23/23 passing) + CLI commands and opening `https://cy53rg.github.io/arc-agent-rail/`, then use the shared Google Drive transcript folder above (`arc-agent-rail-video-transcript.txt`):
 
 "Hello Circle Grants team. This is a walkthrough of arc-agent-rail by MeshFrontLab, an open-source TypeScript SDK, MCP server, CLI, and Solidity policy guard built for autonomous AI agents settling USDC across four Circle products: Arc, CCTP v2, Circle Gateway x402 nanopayments, and Circle Programmable Wallets.
 
-First, in src/arc/constants.ts and src/arc/preflight.ts, we integrate Circle Arc Testnet on chain ID 5042002 and CCTP domain 26, inspecting native USDC gas readiness, the Arc USDC ERC-20 contract at 0x3600000000000000000000000000000000000000, EIP-1967 proxy upgradeability, and Circle Gateway allowances.
+First, in src/arc/constants.ts and src/arc/preflight.ts, we integrate Circle Arc Testnet on chain ID 5042002 and CCTP domain 26 with automatic fallback RPC transport, inspecting native USDC gas readiness, the Arc USDC ERC-20 contract at 0x3600000000000000000000000000000000000000, EIP-1967 proxy upgradeability, and Circle Gateway wallet allowances.
 
-Second, in src/cctp/index.ts, we integrate Circle CCTP v2 and Circle Iris API v2. Running plan-cctp encodes deterministic TokenMessengerV2 depositForBurn calldata from Base Sepolia domain 6 or Avalanche Fuji domain 1 directly to Arc Testnet domain 26 in Fast Transfer mode with minFinalityThreshold 1000, and fetchIrisAttestation polls iris-api-sandbox.circle.com/v2/messages to emit MessageTransmitterV2 receiveMessage calldata.
+Second, in src/cctp/index.ts, we integrate Circle CCTP v2 and Circle Iris API v2. Running plan-cctp encodes deterministic TokenMessengerV2 depositForBurn calldata from Base Sepolia domain 6, Avalanche Fuji domain 1, Arbitrum Sepolia domain 3, or OP Sepolia domain 2 directly to Arc Testnet domain 26 in Fast Transfer mode with minFinalityThreshold 1000, and fetchIrisAttestation polls iris-api-sandbox.circle.com/v2/messages to emit MessageTransmitterV2 receiveMessage calldata.
 
-Third, in src/gateway/index.ts and examples/x402-arc-server.ts, we integrate Circle Gateway and x402 EIP-3009 nanopayments down to 0.000001 USDC. Our withArcX402 middleware returns HTTP 402 challenges targeting the Circle Gateway wallet contract, cryptographically verifies TransferWithAuthorization signatures with viem, and prevents replays via FileReplayStore.
+Third, in src/gateway/index.ts and examples/x402-arc-server.ts, we integrate Circle Gateway and x402 EIP-3009 nanopayments down to 0.000001 USDC. Our withArcX402 middleware returns HTTP 402 challenges targeting the Circle Gateway wallet contract at 0x0077777d7EBA4688BDeF3E311b846F25870A19B9, cryptographically verifies TransferWithAuthorization EIP-712 signatures with viem, rejects malformed or replayed payloads, and persists used nonces via FileReplayStore.
 
-Fourth, in src/wallets/index.ts and contracts/ArcAgentPolicyGuard.sol, we integrate Circle Programmable Wallets W3S endpoints with a non-custodial spend policy guard enforcing per-transaction caps, 24-hour rolling USDC budgets, recipient allowlists, and CCTP domain bitmasks before any contractExecution call is issued.
+Fourth, in src/wallets/index.ts, src/arc/policy-guard.ts, and contracts/ArcAgentPolicyGuard.sol, we integrate Circle Programmable Wallets W3S developer contractExecution endpoints with a non-custodial spend policy guard enforcing per-transaction caps, 24-hour rolling USDC budgets, recipient allowlists, and CCTP domain bitmasks before any transaction is issued.
 
-Finally, all nine tools are exposed over stdio MCP in src/mcp/server.ts, tested in Vitest, and interactive in our live browser workbench at cy53rg.github.io/arc-agent-rail. Thank you."
+Finally, all nine tools are exposed over stdio MCP in src/mcp/server.ts, verified end-to-end across 23 passing Vitest tests including real InMemoryTransport MCP tool execution, compiled cleanly with solc 0.8.28, and interactive in our live browser workbench at cy53rg.github.io/arc-agent-rail. Thank you."

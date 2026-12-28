@@ -1,96 +1,278 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>arc-agent-rail | Circle Arc, CCTP v2 &amp; x402 Agent Workbench</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>arc-agent-rail | Circle Arc, CCTP v2 &amp; Gateway x402 Workbench</title>
   <style>
     :root {
       --bg: #070b14;
-      --panel: #101829;
-      --border: #223252;
+      --surface: #0f172a;
+      --surface-alt: #162036;
+      --border: #233252;
+      --border-strong: #334873;
       --text: #eef2ff;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --green: #10b981;
-      --amber: #f59e0b;
+      --accent-2: #818cf8;
+      --pass: #10b981;
+      --warn: #f59e0b;
+      --fail: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #112240, var(--bg) 60%);
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #122346 0%, var(--bg) 56%);
       color: var(--text);
-      padding: 2rem 1rem 4rem;
-      line-height: 1.5;
+      line-height: 1.55;
+      min-height: 100vh;
     }
-    .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
-    header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; }
-    h1 { font-size: 1.85rem; letter-spacing: -0.02em; }
-    .badge { display: inline-block; background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0.78rem; font-weight: 700; }
-    .sub { color: var(--muted); max-width: 720px; margin-top: 0.4rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
-    h2 { font-size: 1.1rem; color: #f8fafc; }
-    label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--muted); }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 11, 20, 0.86);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.04em;
+    }
+    .brand-title { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .pill-link:hover { border-color: var(--accent); color: var(--accent); }
+    main { padding: 28px 0 64px; display: flex; flex-direction: column; gap: 22px; }
+    .hero {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(16, 30, 58, 0.88));
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+    }
+    .eyebrow {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 0.92rem; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi {
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+    .kpi-val.ok { color: var(--pass); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card h2 { font-size: 1.06rem; color: #f8fafc; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .tag.pass { color: var(--pass); border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
+    .tag.warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1); }
+    .tag.fail { color: var(--fail); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.1); }
+    .sub { color: var(--muted); font-size: 0.84rem; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     input, select {
       background: #080d18;
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
-      padding: 0.55rem 0.7rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
+      padding: 9px 11px;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      width: 100%;
+      transition: border-color 0.15s ease;
     }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
       background: var(--accent);
       color: #06101f;
       border: none;
       border-radius: 8px;
-      padding: 0.6rem 1rem;
+      padding: 9px 14px;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
     button:hover { opacity: 0.92; }
+    button:active { transform: translateY(1px); }
+    button.sec {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.sec:hover { border-color: var(--accent); color: var(--accent); }
+    .out-wrap { position: relative; }
     pre {
       background: #050912;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 0.85rem;
+      padding: 12px 14px;
+      font-family: var(--mono);
       font-size: 0.78rem;
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-all;
       color: #cbd5e1;
-      min-height: 110px;
+      min-height: 120px;
+      max-height: 290px;
     }
-    .links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-    a.link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.88rem; }
-    a.link:hover { text-decoration: underline; }
-    .ok { color: var(--green); }
-    .warn { color: var(--amber); }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .copy-btn.copied { background: var(--pass); color: #052e16; border-color: var(--pass); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="logo">ARC</div>
+        <div>
+          <div class="brand-title">arc-agent-rail</div>
+          <div class="brand-sub">Circle Arc, CCTP v2, Gateway x402 &amp; W3S Policy Guard Workbench</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a class="pill-link" href="https://github.com/cy53rg/arc-agent-rail" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="pill-link" href="https://testnet.arcscan.app/" target="_blank" rel="noopener">Arc Testnet Explorer</a>
+        <a class="pill-link" href="https://gateway-api-testnet.circle.com/v1/info" target="_blank" rel="noopener">Circle Gateway API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
       <div>
-        <span class="badge">MeshFrontLab Open Source | Circle Arc + CCTP v2 + Gateway x402</span>
-        <h1>arc-agent-rail Interactive Workbench</h1>
-        <p class="sub">
-          Inspect live Arc Testnet (chainId 5042002, Domain 26) RPC state, generate dry-run Circle CCTP v2 Fast Transfer routes,
-          build Circle Gateway EIP-3009 x402 nanopayment challenges, and simulate non-custodial agent spend guardrails directly in your browser.
+        <span class="eyebrow">MeshFrontLab Open Source | MIT License | 9 MCP Tools</span>
+        <h1>Autonomous AI Agent USDC Settlement Workbench</h1>
+        <p>
+          Verify live Circle Arc Testnet (chainId 5042002, CCTP Domain 26) RPC state, generate dry-run CCTP v2 Fast Transfer routes,
+          construct Circle Gateway EIP-3009 x402 nanopayment challenges, and simulate non-custodial spend guardrails with zero wallet risk.
         </p>
       </div>
-      <div class="links">
-        <a class="link" href="https://github.com/cy53rg/arc-agent-rail" target="_blank">GitHub Repo</a>
-        <a class="link" href="https://testnet.arcscan.app/" target="_blank">Arc Testnet Explorer</a>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Arc Testnet Chain</div>
+          <div class="kpi-val">eip155:5042002</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Arc CCTP Domain</div>
+          <div class="kpi-val">Domain 26</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Vitest E2E Suite</div>
+          <div class="kpi-val ok">23 / 23 Passing</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Circle Products</div>
+          <div class="kpi-val">4 Integrated</div>
+        </div>
       </div>
-    </header>
+    </section>
 
     <div class="grid">
       <section class="card">
-        <h2>1. Live Arc Testnet RPC Preflight</h2>
+        <div class="card-head">
+          <h2>1. Live Arc Testnet RPC &amp; Gateway Preflight</h2>
+          <span class="tag" id="arcBadge">READY</span>
+        </div>
+        <p class="sub">Queries live <code>eth_chainId</code>, <code>eth_blockNumber</code>, and contract bytecode on Circle Arc Testnet, or probes Circle Gateway <code>/v1/info</code>.</p>
         <label>
           Arc Testnet RPC Endpoint
           <input id="arcRpc" value="https://rpc.testnet.arc.io" />
@@ -99,89 +281,152 @@
           Contract to Verify (Default: Arc USDC ERC-20)
           <input id="arcAddr" value="0x3600000000000000000000000000000000000000" />
         </label>
-        <button onclick="runArcPreflight()">Probe Arc Testnet Live</button>
-        <pre id="arcOut">Click "Probe Arc Testnet Live" to query eth_chainId, eth_blockNumber, and eth_getCode.</pre>
+        <div class="btn-row">
+          <button onclick="runArcPreflight()">Probe Arc Testnet Live</button>
+          <button class="sec" onclick="probeGateway()">Probe Gateway /v1/info</button>
+        </div>
+        <div class="out-wrap">
+          <button class="copy-btn" onclick="copyPre('arcOut', this)">Copy</button>
+          <pre id="arcOut">Click "Probe Arc Testnet Live" to query eth_chainId, eth_blockNumber, and eth_getCode.</pre>
+        </div>
       </section>
 
       <section class="card">
-        <h2>2. CCTP v2 Fast Transfer Planner</h2>
-        <label>
-          Source Chain
-          <select id="cctpFrom">
-            <option value="base-sepolia" selected>Base Sepolia (Domain 6)</option>
-            <option value="avalanche-fuji">Avalanche Fuji (Domain 1)</option>
-            <option value="arbitrum-sepolia">Arbitrum Sepolia (Domain 3)</option>
-            <option value="op-sepolia">OP Sepolia (Domain 2)</option>
-            <option value="ethereum-sepolia">Ethereum Sepolia (Domain 0)</option>
-          </select>
-        </label>
-        <label>
-          Destination Chain
-          <select id="cctpTo">
-            <option value="arc-testnet" selected>Arc Testnet (Domain 26)</option>
-            <option value="base-sepolia">Base Sepolia (Domain 6)</option>
-            <option value="avalanche-fuji">Avalanche Fuji (Domain 1)</option>
-          </select>
-        </label>
-        <label>
-          Amount (USDC)
-          <input id="cctpAmt" value="5.00" />
-        </label>
-        <label>
-          Recipient (0x...)
-          <input id="cctpRecip" value="0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5" />
-        </label>
-        <button onclick="planCctp()">Generate CCTP v2 Plan</button>
-        <pre id="cctpOut">Ready to build a dry-run TokenMessengerV2 route and Iris v2 attestation URL.</pre>
+        <div class="card-head">
+          <h2>2. CCTP v2 Fast Transfer Planner</h2>
+          <span class="tag" id="cctpBadge">FAST (1000)</span>
+        </div>
+        <p class="sub">Builds deterministic <code>TokenMessengerV2.depositForBurn</code> route metadata and Circle Iris API v2 attestation endpoints.</p>
+        <div class="field-row">
+          <label>
+            Source Chain
+            <select id="cctpFrom">
+              <option value="base-sepolia" selected>Base Sepolia (Domain 6)</option>
+              <option value="avalanche-fuji">Avalanche Fuji (Domain 1)</option>
+              <option value="arbitrum-sepolia">Arbitrum Sepolia (Domain 3)</option>
+              <option value="op-sepolia">OP Sepolia (Domain 2)</option>
+              <option value="ethereum-sepolia">Ethereum Sepolia (Domain 0)</option>
+            </select>
+          </label>
+          <label>
+            Destination Chain
+            <select id="cctpTo">
+              <option value="arc-testnet" selected>Arc Testnet (Domain 26)</option>
+              <option value="base-sepolia">Base Sepolia (Domain 6)</option>
+              <option value="avalanche-fuji">Avalanche Fuji (Domain 1)</option>
+              <option value="arbitrum-sepolia">Arbitrum Sepolia (Domain 3)</option>
+              <option value="op-sepolia">OP Sepolia (Domain 2)</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label>
+            Amount (USDC)
+            <input id="cctpAmt" value="5.00" />
+          </label>
+          <label>
+            Recipient (0x...)
+            <input id="cctpRecip" value="0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5" />
+          </label>
+        </div>
+        <div class="btn-row">
+          <button onclick="planCctp()">Generate CCTP v2 Plan</button>
+        </div>
+        <div class="out-wrap">
+          <button class="copy-btn" onclick="copyPre('cctpOut', this)">Copy</button>
+          <pre id="cctpOut">Ready to build a dry-run TokenMessengerV2 route and Iris v2 attestation URL.</pre>
+        </div>
       </section>
 
       <section class="card">
-        <h2>3. Circle Gateway x402 Nanopayment Challenge</h2>
+        <div class="card-head">
+          <h2>3. Circle Gateway x402 Nanopayment Challenge</h2>
+          <span class="tag" id="x402Badge">HTTP 402</span>
+        </div>
+        <p class="sub">Emits x402 v2 EIP-3009 <code>TransferWithAuthorization</code> challenges targeting Arc USDC and Circle Gateway Wallet.</p>
         <label>
           PayTo Address (EIP-55)
           <input id="x402PayTo" value="0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5" />
         </label>
-        <label>
-          Price (USDC, down to 0.000001)
-          <input id="x402Amt" value="0.001" />
-        </label>
-        <label>
-          Protected Resource Path
-          <input id="x402Res" value="/api/arc-insight" />
-        </label>
-        <button onclick="buildX402()">Generate HTTP 402 Challenge</button>
-        <pre id="x402Out">Ready to emit x402 v2 EIP-3009 challenge + PAYMENT-REQUIRED header.</pre>
+        <div class="field-row">
+          <label>
+            Price (USDC, min 0.000001)
+            <input id="x402Amt" value="0.001" />
+          </label>
+          <label>
+            Protected Resource Path
+            <input id="x402Res" value="/api/arc-insight" />
+          </label>
+        </div>
+        <div class="btn-row">
+          <button onclick="buildX402()">Generate HTTP 402 Challenge</button>
+        </div>
+        <div class="out-wrap">
+          <button class="copy-btn" onclick="copyPre('x402Out', this)">Copy</button>
+          <pre id="x402Out">Ready to emit x402 v2 EIP-3009 challenge + PAYMENT-REQUIRED header.</pre>
+        </div>
       </section>
 
       <section class="card">
-        <h2>4. Agent Spend Policy Guard Simulator</h2>
-        <label>
-          Requested Amount (USDC)
-          <input id="polAmt" value="2.50" />
-        </label>
+        <div class="card-head">
+          <h2>4. Agent Spend Policy Guard Simulator</h2>
+          <span class="tag" id="polBadge">SOLC 0.8.28</span>
+        </div>
+        <p class="sub">Mirrors <code>ArcAgentPolicyGuard.sol</code> on-chain <code>checkSpendPolicy()</code> invariants and Circle W3S pre-execution gates.</p>
+        <div class="field-row">
+          <label>
+            Requested Amount (USDC)
+            <input id="polAmt" value="2.50" />
+          </label>
+          <label>
+            Destination CCTP Domain (Allowed: 26, 6, 1)
+            <input id="polDom" value="26" />
+          </label>
+        </div>
         <label>
           Per-Tx Cap / Daily Cap / Spent Today (USDC)
           <input id="polCaps" value="5.00, 20.00, 14.00" />
         </label>
-        <label>
-          Destination CCTP Domain (Allowed: 26, 6, 1)
-          <input id="polDom" value="26" />
-        </label>
-        <button onclick="evalPolicy()">Simulate Guardrail</button>
-        <pre id="polOut">Mirrors ArcAgentPolicyGuard.sol on-chain checkSpendPolicy() invariants.</pre>
+        <div class="btn-row">
+          <button onclick="evalPolicy()">Simulate Guardrail</button>
+        </div>
+        <div class="out-wrap">
+          <button class="copy-btn" onclick="copyPre('polOut', this)">Copy</button>
+          <pre id="polOut">Mirrors ArcAgentPolicyGuard.sol on-chain checkSpendPolicy() invariants.</pre>
+        </div>
       </section>
     </div>
-  </div>
+
+    <footer>
+      <span>MeshFrontLab (Meshfront Ltd) | Dry-run static workbench, zero keys leave your browser.</span>
+      <span>CLI: <code>npx arc-agent-rail serve</code> (9 stdio MCP tools)</span>
+    </footer>
+  </main>
 
   <script>
     const CHAINS = {
       "arc-testnet": { domain: 26, chainId: 5042002, usdc: "0x3600000000000000000000000000000000000000", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" },
       "base-sepolia": { domain: 6, chainId: 84532, usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" },
       "avalanche-fuji": { domain: 1, chainId: 43113, usdc: "0x5425890298aed601595a70AB815c96711a31Bc65", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" },
-      "arbitrum-sepolia": { domain: 3, chainId: 421614, usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275" },
-      "op-sepolia": { domain: 2, chainId: 11155420, usdc: "0x5fd84259d66Cd46123540766Be93DFE6D43130D7", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275" },
-      "ethereum-sepolia": { domain: 0, chainId: 11155111, usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275" }
+      "arbitrum-sepolia": { domain: 3, chainId: 421614, usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" },
+      "op-sepolia": { domain: 2, chainId: 11155420, usdc: "0x5fd84259d66Cd46123540766Be93DFE6D43130D7", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" },
+      "ethereum-sepolia": { domain: 0, chainId: 11155111, usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" }
     };
+
+    function setBadge(id, text, cls) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "tag" + (cls ? " " + cls : "");
+    }
+
+    function copyPre(id, btn) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text);
+      const prev = btn.textContent;
+      btn.textContent = "Copied";
+      btn.classList.add("copied");
+      setTimeout(() => { btn.textContent = prev; btn.classList.remove("copied"); }, 1400);
+    }
 
     async function rpc(url, method, params) {
       const res = await fetch(url, {
@@ -198,6 +443,7 @@
       const out = document.getElementById("arcOut");
       const url = document.getElementById("arcRpc").value.trim();
       const addr = document.getElementById("arcAddr").value.trim();
+      setBadge("arcBadge", "PROBING...", "warn");
       out.textContent = "Probing Arc Testnet RPC...";
       try {
         const [chainHex, blockHex, code] = await Promise.all([
@@ -208,8 +454,10 @@
         const chainId = parseInt(chainHex, 16);
         const blockNumber = parseInt(blockHex, 16);
         const bytecodeBytes = code && code.length > 2 ? (code.length - 2) / 2 : 0;
+        const ok = chainId === 5042002 && bytecodeBytes > 0;
+        setBadge("arcBadge", ok ? "PASS" : "WARN", ok ? "pass" : "warn");
         out.textContent = JSON.stringify({
-          verdict: chainId === 5042002 && bytecodeBytes > 0 ? "PASS" : "WARN",
+          verdict: ok ? "PASS" : "WARN",
           chainId,
           expectedChainId: 5042002,
           cctpDomain: 26,
@@ -219,7 +467,23 @@
           bytecodeBytes
         }, null, 2);
       } catch (err) {
+        setBadge("arcBadge", "RPC ERROR", "fail");
         out.textContent = "RPC error (try https://rpc.testnet.arc.network if CORS blocks primary): " + err.message;
+      }
+    }
+
+    async function probeGateway() {
+      const out = document.getElementById("arcOut");
+      setBadge("arcBadge", "PROBING...", "warn");
+      out.textContent = "Querying https://gateway-api-testnet.circle.com/v1/info ...";
+      try {
+        const res = await fetch("https://gateway-api-testnet.circle.com/v1/info");
+        const data = await res.json();
+        setBadge("arcBadge", res.ok ? "GATEWAY OK" : "HTTP " + res.status, res.ok ? "pass" : "warn");
+        out.textContent = JSON.stringify({ endpoint: "https://gateway-api-testnet.circle.com/v1/info", status: res.status, data }, null, 2);
+      } catch (err) {
+        setBadge("arcBadge", "CORS/NET ERR", "warn");
+        out.textContent = "Gateway probe error: " + err.message;
       }
     }
 
@@ -232,15 +496,18 @@
       const dst = CHAINS[toKey];
       const out = document.getElementById("cctpOut");
       if (fromKey === toKey) {
+        setBadge("cctpBadge", "INVALID", "fail");
         out.textContent = JSON.stringify({ valid: false, error: "Source and destination domains must differ." }, null, 2);
         return;
       }
       if (!/^0x[0-9a-fA-F]{40}$/.test(recip) || !(amt > 0)) {
+        setBadge("cctpBadge", "INVALID", "fail");
         out.textContent = JSON.stringify({ valid: false, error: "Invalid recipient address or USDC amount." }, null, 2);
         return;
       }
       const units = Math.round(amt * 1e6);
       const mintRecipientBytes32 = "0x" + recip.slice(2).toLowerCase().padStart(64, "0");
+      setBadge("cctpBadge", "VALID ROUTE", "pass");
       out.textContent = JSON.stringify({
         valid: true,
         mode: "fast",
@@ -264,6 +531,7 @@
       const resource = document.getElementById("x402Res").value.trim();
       const out = document.getElementById("x402Out");
       if (!/^0x[0-9a-fA-F]{40}$/.test(payTo) || !(amt > 0)) {
+        setBadge("x402Badge", "INVALID", "fail");
         out.textContent = JSON.stringify({ valid: false, error: "Provide a valid 0x address and positive USDC amount." }, null, 2);
         return;
       }
@@ -285,6 +553,7 @@
         }
       };
       const header = btoa(JSON.stringify({ x402Version: 2, accepts: [challenge] }));
+      setBadge("x402Badge", "READY 402", "pass");
       out.textContent = JSON.stringify({ challenge, paymentRequiredHeader: header }, null, 2);
     }
 
@@ -299,6 +568,7 @@
       if (!(amt > 0) || amt > maxTx) { allowed = false; reason = "PER_TX_CAP_EXCEEDED"; }
       else if (!allowedDomains.includes(dom)) { allowed = false; reason = "DOMAIN_NOT_ALLOWED"; }
       else if (spent + amt > dailyCap) { allowed = false; reason = "DAILY_CAP_EXCEEDED"; }
+      setBadge("polBadge", allowed ? "PASS" : reason, allowed ? "pass" : "fail");
       document.getElementById("polOut").textContent = JSON.stringify({
         allowed,
         reason,
