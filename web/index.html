@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>arc-agent-rail | Circle Arc, CCTP v2 &amp; x402 Agent Workbench</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #101829;
+      --border: #223252;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #112240, var(--bg) 60%);
+      color: var(--text);
+      padding: 2rem 1rem 4rem;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; }
+    h1 { font-size: 1.85rem; letter-spacing: -0.02em; }
+    .badge { display: inline-block; background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0.78rem; font-weight: 700; }
+    .sub { color: var(--muted); max-width: 720px; margin-top: 0.4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    h2 { font-size: 1.1rem; color: #f8fafc; }
+    label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--muted); }
+    input, select {
+      background: #080d18;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+    }
+    button {
+      background: var(--accent);
+      color: #06101f;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    pre {
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #cbd5e1;
+      min-height: 110px;
+    }
+    .links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    a.link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.88rem; }
+    a.link:hover { text-decoration: underline; }
+    .ok { color: var(--green); }
+    .warn { color: var(--amber); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="badge">MeshFrontLab Open Source | Circle Arc + CCTP v2 + Gateway x402</span>
+        <h1>arc-agent-rail Interactive Workbench</h1>
+        <p class="sub">
+          Inspect live Arc Testnet (chainId 5042002, Domain 26) RPC state, generate dry-run Circle CCTP v2 Fast Transfer routes,
+          build Circle Gateway EIP-3009 x402 nanopayment challenges, and simulate non-custodial agent spend guardrails directly in your browser.
+        </p>
+      </div>
+      <div class="links">
+        <a class="link" href="https://github.com/cy53rg/arc-agent-rail" target="_blank">GitHub Repo</a>
+        <a class="link" href="https://testnet.arcscan.app/" target="_blank">Arc Testnet Explorer</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Live Arc Testnet RPC Preflight</h2>
+        <label>
+          Arc Testnet RPC Endpoint
+          <input id="arcRpc" value="https://rpc.testnet.arc.io" />
+        </label>
+        <label>
+          Contract to Verify (Default: Arc USDC ERC-20)
+          <input id="arcAddr" value="0x3600000000000000000000000000000000000000" />
+        </label>
+        <button onclick="runArcPreflight()">Probe Arc Testnet Live</button>
+        <pre id="arcOut">Click "Probe Arc Testnet Live" to query eth_chainId, eth_blockNumber, and eth_getCode.</pre>
+      </section>
+
+      <section class="card">
+        <h2>2. CCTP v2 Fast Transfer Planner</h2>
+        <label>
+          Source Chain
+          <select id="cctpFrom">
+            <option value="base-sepolia" selected>Base Sepolia (Domain 6)</option>
+            <option value="avalanche-fuji">Avalanche Fuji (Domain 1)</option>
+            <option value="arbitrum-sepolia">Arbitrum Sepolia (Domain 3)</option>
+            <option value="op-sepolia">OP Sepolia (Domain 2)</option>
+            <option value="ethereum-sepolia">Ethereum Sepolia (Domain 0)</option>
+          </select>
+        </label>
+        <label>
+          Destination Chain
+          <select id="cctpTo">
+            <option value="arc-testnet" selected>Arc Testnet (Domain 26)</option>
+            <option value="base-sepolia">Base Sepolia (Domain 6)</option>
+            <option value="avalanche-fuji">Avalanche Fuji (Domain 1)</option>
+          </select>
+        </label>
+        <label>
+          Amount (USDC)
+          <input id="cctpAmt" value="5.00" />
+        </label>
+        <label>
+          Recipient (0x...)
+          <input id="cctpRecip" value="0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5" />
+        </label>
+        <button onclick="planCctp()">Generate CCTP v2 Plan</button>
+        <pre id="cctpOut">Ready to build a dry-run TokenMessengerV2 route and Iris v2 attestation URL.</pre>
+      </section>
+
+      <section class="card">
+        <h2>3. Circle Gateway x402 Nanopayment Challenge</h2>
+        <label>
+          PayTo Address (EIP-55)
+          <input id="x402PayTo" value="0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5" />
+        </label>
+        <label>
+          Price (USDC, down to 0.000001)
+          <input id="x402Amt" value="0.001" />
+        </label>
+        <label>
+          Protected Resource Path
+          <input id="x402Res" value="/api/arc-insight" />
+        </label>
+        <button onclick="buildX402()">Generate HTTP 402 Challenge</button>
+        <pre id="x402Out">Ready to emit x402 v2 EIP-3009 challenge + PAYMENT-REQUIRED header.</pre>
+      </section>
+
+      <section class="card">
+        <h2>4. Agent Spend Policy Guard Simulator</h2>
+        <label>
+          Requested Amount (USDC)
+          <input id="polAmt" value="2.50" />
+        </label>
+        <label>
+          Per-Tx Cap / Daily Cap / Spent Today (USDC)
+          <input id="polCaps" value="5.00, 20.00, 14.00" />
+        </label>
+        <label>
+          Destination CCTP Domain (Allowed: 26, 6, 1)
+          <input id="polDom" value="26" />
+        </label>
+        <button onclick="evalPolicy()">Simulate Guardrail</button>
+        <pre id="polOut">Mirrors ArcAgentPolicyGuard.sol on-chain checkSpendPolicy() invariants.</pre>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const CHAINS = {
+      "arc-testnet": { domain: 26, chainId: 5042002, usdc: "0x3600000000000000000000000000000000000000", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" },
+      "base-sepolia": { domain: 6, chainId: 84532, usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" },
+      "avalanche-fuji": { domain: 1, chainId: 43113, usdc: "0x5425890298aed601595a70AB815c96711a31Bc65", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275", gateway: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9" },
+      "arbitrum-sepolia": { domain: 3, chainId: 421614, usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275" },
+      "op-sepolia": { domain: 2, chainId: 11155420, usdc: "0x5fd84259d66Cd46123540766Be93DFE6D43130D7", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275" },
+      "ethereum-sepolia": { domain: 0, chainId: 11155111, usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", messenger: "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA", transmitter: "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275" }
+    };
+
+    async function rpc(url, method, params) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+      });
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message);
+      return json.result;
+    }
+
+    async function runArcPreflight() {
+      const out = document.getElementById("arcOut");
+      const url = document.getElementById("arcRpc").value.trim();
+      const addr = document.getElementById("arcAddr").value.trim();
+      out.textContent = "Probing Arc Testnet RPC...";
+      try {
+        const [chainHex, blockHex, code] = await Promise.all([
+          rpc(url, "eth_chainId", []),
+          rpc(url, "eth_blockNumber", []),
+          rpc(url, "eth_getCode", [addr, "latest"])
+        ]);
+        const chainId = parseInt(chainHex, 16);
+        const blockNumber = parseInt(blockHex, 16);
+        const bytecodeBytes = code && code.length > 2 ? (code.length - 2) / 2 : 0;
+        out.textContent = JSON.stringify({
+          verdict: chainId === 5042002 && bytecodeBytes > 0 ? "PASS" : "WARN",
+          chainId,
+          expectedChainId: 5042002,
+          cctpDomain: 26,
+          blockNumber,
+          contract: addr,
+          hasBytecode: bytecodeBytes > 0,
+          bytecodeBytes
+        }, null, 2);
+      } catch (err) {
+        out.textContent = "RPC error (try https://rpc.testnet.arc.network if CORS blocks primary): " + err.message;
+      }
+    }
+
+    function planCctp() {
+      const fromKey = document.getElementById("cctpFrom").value;
+      const toKey = document.getElementById("cctpTo").value;
+      const amt = parseFloat(document.getElementById("cctpAmt").value || "0");
+      const recip = document.getElementById("cctpRecip").value.trim();
+      const src = CHAINS[fromKey];
+      const dst = CHAINS[toKey];
+      const out = document.getElementById("cctpOut");
+      if (fromKey === toKey) {
+        out.textContent = JSON.stringify({ valid: false, error: "Source and destination domains must differ." }, null, 2);
+        return;
+      }
+      if (!/^0x[0-9a-fA-F]{40}$/.test(recip) || !(amt > 0)) {
+        out.textContent = JSON.stringify({ valid: false, error: "Invalid recipient address or USDC amount." }, null, 2);
+        return;
+      }
+      const units = Math.round(amt * 1e6);
+      const mintRecipientBytes32 = "0x" + recip.slice(2).toLowerCase().padStart(64, "0");
+      out.textContent = JSON.stringify({
+        valid: true,
+        mode: "fast",
+        minFinalityThreshold: 1000,
+        sourceChain: fromKey,
+        sourceDomain: src.domain,
+        destinationChain: toKey,
+        destinationDomain: dst.domain,
+        burnToken: src.usdc,
+        tokenMessengerV2: src.messenger,
+        destinationMessageTransmitterV2: dst.transmitter,
+        amountUnits: String(units),
+        mintRecipientBytes32,
+        irisAttestationUrl: "https://iris-api-sandbox.circle.com/v2/messages/" + src.domain + "?transactionHash=<BURN_TX_HASH>"
+      }, null, 2);
+    }
+
+    function buildX402() {
+      const payTo = document.getElementById("x402PayTo").value.trim();
+      const amt = parseFloat(document.getElementById("x402Amt").value || "0");
+      const resource = document.getElementById("x402Res").value.trim();
+      const out = document.getElementById("x402Out");
+      if (!/^0x[0-9a-fA-F]{40}$/.test(payTo) || !(amt > 0)) {
+        out.textContent = JSON.stringify({ valid: false, error: "Provide a valid 0x address and positive USDC amount." }, null, 2);
+        return;
+      }
+      const challenge = {
+        x402Version: 2,
+        scheme: "exact",
+        network: "eip155:5042002",
+        asset: "0x3600000000000000000000000000000000000000",
+        amount: String(Math.round(amt * 1e6)),
+        payTo,
+        resource,
+        maxTimeoutSeconds: 300,
+        extra: {
+          name: "USDC",
+          version: "2",
+          facilitator: "circle-gateway-nanopayments",
+          gatewayWallet: "0x0077777d7EBA4688BDeF3E311b846F25870A19B9",
+          gatewayApi: "https://gateway-api-testnet.circle.com"
+        }
+      };
+      const header = btoa(JSON.stringify({ x402Version: 2, accepts: [challenge] }));
+      out.textContent = JSON.stringify({ challenge, paymentRequiredHeader: header }, null, 2);
+    }
+
+    function evalPolicy() {
+      const amt = parseFloat(document.getElementById("polAmt").value || "0");
+      const parts = document.getElementById("polCaps").value.split(",").map((s) => parseFloat(s.trim()));
+      const dom = parseInt(document.getElementById("polDom").value || "26", 10);
+      const allowedDomains = [26, 6, 1];
+      const [maxTx, dailyCap, spent] = parts;
+      let allowed = true;
+      let reason = "PASS";
+      if (!(amt > 0) || amt > maxTx) { allowed = false; reason = "PER_TX_CAP_EXCEEDED"; }
+      else if (!allowedDomains.includes(dom)) { allowed = false; reason = "DOMAIN_NOT_ALLOWED"; }
+      else if (spent + amt > dailyCap) { allowed = false; reason = "DAILY_CAP_EXCEEDED"; }
+      document.getElementById("polOut").textContent = JSON.stringify({
+        allowed,
+        reason,
+        requestedUsdc: amt,
+        projectedSpentTodayUsdc: Number((spent + (allowed ? amt : 0)).toFixed(6)),
+        remainingDailyUsdc: Number(Math.max(0, dailyCap - (spent + (allowed ? amt : 0))).toFixed(6)),
+        allowedDomains
+      }, null, 2);
+    }
+  </script>
+</body>
+</html>
