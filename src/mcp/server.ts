@@ -21,6 +21,7 @@ import {
   buildCircleW3sContractCall,
   evaluateAgentPolicy,
 } from "../wallets/index.js";
+import { evaluatePqReadiness } from "../pq/index.js";
 
 function jsonText(data: unknown) {
   return {
@@ -236,6 +237,26 @@ export function createArcAgentMcpServer(): McpServer {
             })
           : null;
       return jsonText({ decision, w3sPlan });
+    },
+  );
+
+  server.tool(
+    "arc_pq_readiness",
+    "Evaluate post-quantum readiness for a Circle Arc account, CCTP v2 rail, or Gateway x402 integration and return a deterministic PASS/WARN/FAIL score, findings, and migration guidance.",
+    {
+      address: z.string().optional(),
+      chain: z.string().default("arc-testnet"),
+      outboundTxCount: z.number().int().nonnegative().default(0),
+      isSmartAccount: z.boolean().default(false),
+      staticUpgradeAdmin: z.boolean().default(false),
+      hardcodedEcrecoverOrBn254: z.boolean().default(false),
+      hasHybridReceipts: z.boolean().default(false),
+      hasCbom: z.boolean().default(false),
+      tlsHybridKex: z.boolean().default(false),
+    },
+    async (args) => {
+      const result = evaluatePqReadiness({ ...args, chain: args.chain ?? "arc-testnet" });
+      return jsonText(result);
     },
   );
 

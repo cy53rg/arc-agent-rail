@@ -28,11 +28,16 @@
     "./wallets": {
       "types": "./dist/wallets/index.d.ts",
       "import": "./dist/wallets/index.js"
+    },
+    "./pq": {
+      "types": "./dist/pq/index.d.ts",
+      "import": "./dist/pq/index.js"
     }
   },
   "files": [
     "dist",
     "contracts",
+    "cbom.json",
     "README.md",
     "LICENSE"
   ],

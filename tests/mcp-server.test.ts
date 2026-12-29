@@ -12,7 +12,7 @@ function parseToolJson(result: unknown): Record<string, unknown> {
 }
 
 describe("arc-agent-rail MCP server end-to-end", () => {
-  it("lists all 9 Circle Arc, CCTP v2, Gateway x402, and W3S tools and executes them over InMemoryTransport", async () => {
+  it("lists all 10 Circle Arc, CCTP v2, Gateway x402, W3S, and PQ tools and executes them over InMemoryTransport", async () => {
     const server = createArcAgentMcpServer();
     const client = new Client({ name: "test-client", version: "1.0.0" });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -25,6 +25,7 @@ describe("arc-agent-rail MCP server end-to-end", () => {
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name).sort();
     expect(names).toEqual([
+      "arc_pq_readiness",
       "arc_preflight_contract",
       "arc_preflight_network",
       "arc_preflight_wallet",
@@ -102,6 +103,18 @@ describe("arc-agent-rail MCP server end-to-end", () => {
       (policyRes.w3sPlan as { body: { entitySecretCiphertext: string } }).body
         .entitySecretCiphertext,
     ).toBe("<RSA_OAEP_ENTITY_SECRET_CIPHERTEXT>");
+
+    const pqRes = parseToolJson(
+      await client.callTool({
+        name: "arc_pq_readiness",
+        arguments: {
+          outboundTxCount: 3,
+          hasHybridReceipts: false,
+        },
+      }),
+    );
+    expect(pqRes.chain).toBe("arc-testnet");
+    expect(pqRes.pqReadiness).toBe("FAIL");
 
     await client.close();
     await server.close();
