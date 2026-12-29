@@ -10,7 +10,7 @@ Active Cohorts Verified (2026-12-27):
 ## Core Fields (Copy-Paste Ready)
 
 - **Project Name:** `arc-agent-rail`
-- **TL;DR:** `Open-source TypeScript SDK, MCP server, CLI, and non-custodial Solidity policy guard enabling autonomous AI agents to settle USDC safely across Circle Arc, CCTP v2, Circle Gateway x402 nanopayments, and Programmable Wallets.`
+- **TL;DR:** `Post-quantum hardened open-source TypeScript SDK, 10-tool MCP server, CLI, and non-custodial Solidity policy guard enabling autonomous AI agents to settle USDC safely across Circle Arc, CCTP v2, Circle Gateway x402 nanopayments, and Programmable Wallets with NIST FIPS 203/204 hybrid PQ protection.`
 - **Funding Ask:** `$15,000 USDC` (milestone-based across 3 concrete 30-day deliverables)
 - **Company Legal Entity Name:** `Meshfront Ltd`
 - **Company Doing-Business-As (DBA) Name:** `MeshFrontLab`
@@ -50,6 +50,7 @@ Autonomous AI agents using MCP (Model Context Protocol) and x402 APIs are beginn
 - **CCTP v2 + Iris API v2 (`src/cctp/index.ts`)**: Encodes deterministic `TokenMessengerV2.depositForBurn` and `MessageTransmitterV2.receiveMessage` calldata across Arc (`26`), Base (`6`), Avalanche (`1`), Arbitrum (`3`), OP (`2`), and Ethereum (`0`), blocks cross-environment mistakes, and polls Circle Iris v2 (`/v2/messages/{sourceDomain}?transactionHash=...`).
 - **Circle Gateway & x402 EIP-3009 Nanopayments (`src/gateway/index.ts`)**: Queries Circle Gateway `/v1/info`, builds HTTP `402 Payment Required` challenges down to `$0.000001 USDC`, verifies real EIP-712 / EIP-3009 `TransferWithAuthorization` signatures via `viem`, enforces crash-safe nonce replay protection (`FileReplayStore`), and wraps any Web Fetch/Next.js/Hono route with `withArcX402()`.
 - **Circle Programmable Wallets Policy Guard (`src/wallets/index.ts` + `contracts/ArcAgentPolicyGuard.sol`)**: Evaluates per-tx caps, rolling 24h budgets, expiry, recipient allowlists, and CCTP domain bitmasks before generating dry-run `POST /v1/w3s/developer/transactions/contractExecution` payloads or querying `GET /v1/w3s/developer/wallets`.
+- **Post-Quantum Security Layer (`src/pq/index.ts`, `cbom.json`)**: Adds native NIST FIPS 203 (`X25519+ML-KEM-768` + `AES-256-GCM`) HNDL-resistant envelope encryption for sensitive settlement logs, hybrid NIST FIPS 204 (`Ed25519+ML-DSA-65`) + zero-dependency `WOTS+-SHA256` receipt co-signing with 32-byte `SHA3-256` `pqCommitment` anchors, deterministic `arc_pq_readiness` MCP scoring (`PASS / WARN / FAIL`), CycloneDX 1.6 `cbom.json`, and automated CI tamper/downgrade/budget tests.
 
 ### Which Circle products are currently integrated?
 - **Arc** (`src/arc/constants.ts`, `src/arc/preflight.ts`, `contracts/ArcAgentPolicyGuard.sol`)
