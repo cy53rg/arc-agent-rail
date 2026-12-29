@@ -26,6 +26,7 @@ Built by **MeshFrontLab**.
 | `x402_build_challenge` | Generate an x402 v2 HTTP 402 USDC nanopayment challenge and `PAYMENT-REQUIRED` header |
 | `x402_verify_eip3009` | Verify an EIP-3009 `TransferWithAuthorization` signature with replay protection |
 | `wallet_evaluate_policy` | Enforce agent spend policies before generating a Circle W3S `contractExecution` payload |
+| `arc_pq_readiness` | Compute deterministic Circle Arc, CCTP v2, and Gateway x402 post-quantum readiness (`PASS`/`WARN`/`FAIL`) and NIST FIPS 203/204 payload budgets |
 
 ## Quick Start
 
