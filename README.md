@@ -43,8 +43,8 @@ npm test
 {
   "mcpServers": {
     "arc-agent-rail": {
-      "command": "npx",
-      "args": ["-y", "arc-agent-rail", "serve"]
+      "command": "node",
+      "args": ["/path/to/arc-agent-rail/dist/cli/index.js", "serve"]
     }
   }
 }
